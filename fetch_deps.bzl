@@ -206,15 +206,15 @@ def fetch_direct_dependencies():
     http_file(
         name = "buildifier_darwin_arm64",
         executable = True,
-        sha256 = "fa07ba0d20165917ca4cc7609f9b19a8a4392898148b7babdf6bb2a7dd963f05",
-        urls = ["https://github.com/bazelbuild/buildtools/releases/download/v6.4.0/buildifier-darwin-arm64"],
+        sha256 = "d9c9c3a2826d1d8f592a9d463e62aed7f4dcacc5ab48e8de6be53c420b34b971",
+        urls = ["https://github.com/bazelbuild/buildtools/releases/download/v10.2.0/buildifier-darwin-arm64"],
     )
 
     http_file(
         name = "buildifier_linux_amd64",
         executable = True,
-        sha256 = "be63db12899f48600bad94051123b1fd7b5251e7661b9168582ce52396132e92",
-        urls = ["https://github.com/bazelbuild/buildtools/releases/download/v6.4.0/buildifier-linux-amd64"],
+        sha256 = "470844069d710d0b7740e55007071c63e4d00be89a833dce5d1a91790e84dc28",
+        urls = ["https://github.com/bazelbuild/buildtools/releases/download/v10.2.0/buildifier-linux-amd64"],
     )
 
     http_file(
