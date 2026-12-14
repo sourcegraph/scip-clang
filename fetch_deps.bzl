@@ -220,8 +220,8 @@ def fetch_direct_dependencies():
     http_file(
         name = "buildifier_linux_arm64",
         executable = True,
-        sha256 = "e33b41bdb36eca5dfa69647333f4f148272654b98cddcea12f38fac5ec0a00ff",
-        urls = ["https://github.com/bazelbuild/buildtools/releases/download/v10.2.0/buildifier-linux-arm64"],
+        sha256 = "fd1aac1714bd0beb9a905b780151e305ec550f0acf2e039677015f06703dea25",
+        urls = ["https://github.com/bazelbuild/buildtools/releases/download/v10.3.0/buildifier-linux-arm64"],
     )
 
     http_archive(
