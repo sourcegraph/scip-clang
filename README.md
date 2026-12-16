@@ -44,7 +44,7 @@ Here are some code navigation examples:
 [Binary releases](https://github.com/sourcegraph/scip-clang/releases)
 are available for x86_64 Linux (glibc 2.38 or newer, such as Ubuntu 24.04,
 Debian 13, or RHEL 10) and arm64 macOS. On older Linux distributions,
-use v0.3.3, the last release that runs on glibc 2.16 or newer.
+use v0.3.3, the last release that runs on glibc 2.16.
 
 Codebases using GCC and/or Clang for routine compilation
 are both supported. For codebases exclusively built using GCC,
