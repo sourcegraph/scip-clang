@@ -1,10 +1,17 @@
+#include <algorithm>
+#include <charconv>
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
+#include <fstream>
 #include <iostream>
 #include <string>
 #include <sys/types.h>
 #include <thread>
+
+#if defined(__linux__)
+#include <sched.h>
+#endif
 
 #include "cxxopts.hpp"
 #include "spdlog/fmt/fmt.h"
@@ -19,13 +26,47 @@
 #include "indexer/Version.h"
 #include "indexer/Worker.h"
 
+/// Returns the number of CPUs this process may use.
+///
+/// std::thread::hardware_concurrency() counts every online CPU, so in a
+/// container it reports the host's CPUs. Also apply the CPU affinity mask
+/// (cpusets, taskset) and the cgroup CPU limit (e.g. docker --cpus,
+/// Kubernetes resources.limits.cpu), rounding a fractional limit up.
+static uint32_t availableCpus() {
+  uint32_t cpus = std::max(1u, std::thread::hardware_concurrency());
+#if defined(__linux__)
+  cpu_set_t affinity;
+  if (sched_getaffinity(0, sizeof(affinity), &affinity) == 0) {
+    cpus = std::min(cpus, uint32_t(CPU_COUNT(&affinity)));
+  }
+  int64_t quota = 0;
+  int64_t period = 0;
+  // cgroup v2 holds "<quota> <period>", with "max" as the quota when unlimited
+  std::string v2Quota;
+  if (std::ifstream v2("/sys/fs/cgroup/cpu.max"); v2 >> v2Quota >> period) {
+    std::from_chars(v2Quota.data(), v2Quota.data() + v2Quota.size(), quota);
+  } else {
+    // cgroup v1 holds a quota of -1 when unlimited
+    std::ifstream v1Quota("/sys/fs/cgroup/cpu/cpu.cfs_quota_us");
+    std::ifstream v1Period("/sys/fs/cgroup/cpu/cpu.cfs_period_us");
+    if (!(v1Quota >> quota && v1Period >> period)) {
+      quota = 0;
+    }
+  }
+  if (quota > 0 && period > 0) {
+    cpus = std::min(cpus, uint32_t((quota + period - 1) / period));
+  }
+#endif
+  return cpus;
+}
+
 static scip_clang::CliOptions parseArguments(int argc, char *argv[]) {
   scip_clang::CliOptions cliOptions{};
   cliOptions.scipClangExecutablePath = argv[0];
   using namespace std::chrono_literals;
   // cxxopts will print '(default: 10)' without context that it is based
   // on ncpus, so set the default here instead and print it separately.
-  cliOptions.numWorkers = std::thread::hardware_concurrency();
+  cliOptions.numWorkers = availableCpus();
 
   cxxopts::Options parser("scip-clang", "SCIP indexer for C-based languages");
 
@@ -46,7 +87,7 @@ static scip_clang::CliOptions parseArguments(int argc, char *argv[]) {
   parser.add_options(defaultGroup)(
     "j,jobs",
     fmt::format(
-      "Upper bound for number of indexing processes to run in parallel (default: NCPUs = {})",
+      "Upper bound for number of indexing processes to run in parallel (default: available CPUs = {})",
       cliOptions.numWorkers),
     cxxopts::value<uint32_t>(cliOptions.numWorkers));
   parser.add_options(defaultGroup)(
