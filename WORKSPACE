@@ -4,9 +4,9 @@ load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 
 http_archive(
     name = "aspect_bazel_lib",
-    sha256 = "d0529773764ac61184eb3ad3c687fb835df5bee01afedf07f0cf1a45515c96bc",
-    strip_prefix = "bazel-lib-1.42.3",
-    url = "https://github.com/aspect-build/bazel-lib/releases/download/v1.42.3/bazel-lib-v1.42.3.tar.gz",
+    sha256 = "1474e4de859880fd53de37805d7d9c928eb9b0361954ce2386b126ea3aeb683a",
+    strip_prefix = "bazel-lib-3.9.1",
+    url = "https://github.com/aspect-build/bazel-lib/releases/download/v3.9.1/bazel-lib-v3.9.1.tar.gz",
 )
 
 load("//:fetch_deps.bzl", "fetch_direct_dependencies")
